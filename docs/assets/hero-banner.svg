@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" role="img" aria-label="GRIDMIND AI Animated Hero Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0a07" />
+      <stop offset="55%" stop-color="#120f0b" />
+      <stop offset="100%" stop-color="#081018" />
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c47a52" stop-opacity="0" />
+      <stop offset="45%" stop-color="#d9b892" stop-opacity="0.85" />
+      <stop offset="75%" stop-color="#22d3ee" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </linearGradient>
+    <pattern id="gridDots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#d9b892" fill-opacity="0.12" />
+    </pattern>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .title { font: 700 62px 'Oswald', 'Arial Narrow', Impact, sans-serif; letter-spacing: 3px; fill: #f4ece2; }
+    .outline { font: 700 62px 'Oswald', 'Arial Narrow', Impact, sans-serif; letter-spacing: 3px; fill: transparent; stroke: #f4ece2; stroke-width: 1.6px; }
+    .kicker { font: 600 12px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 3px; fill: #d9b892; }
+    .sub { font: 400 16px 'Inter', system-ui, sans-serif; fill: #d9ccb9; }
+    .tag { font: 600 11px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 1.5px; }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 240; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.82); }
+    }
+    @keyframes sweepScan {
+      0% { transform: translateX(0px); opacity: 0; }
+      15% { opacity: 0.35; }
+      85% { opacity: 0.35; }
+      100% { transform: translateX(1120px); opacity: 0; }
+    }
+    .flow-line { stroke-dasharray: 12 12; animation: dashFlow 3.4s linear infinite; }
+    .pulse { transform-box: fill-box; transform-origin: center; animation: pulseDot 1.6s ease-in-out infinite; }
+    .scan { animation: sweepScan 5.5s ease-in-out infinite; }
+  </style>
+
+  <!-- Canvas & Ambient Grain Grid -->
+  <rect width="1200" height="320" rx="14" fill="url(#bgGrad)" stroke="#d9b892" stroke-opacity="0.25" />
+  <rect width="1200" height="320" rx="14" fill="url(#gridDots)" />
+
+  <!-- Subtle Horizontal Sweep -->
+  <rect class="scan" x="20" y="0" width="64" height="320" fill="url(#beamGrad)" opacity="0.18" />
+
+  <!-- Live Telemetry Oscilloscope Backdrop (Right Side) -->
+  <path d="M 650 220 C 710 218, 745 140, 800 118 C 855 96, 895 162, 955 158 C 1015 154, 1065 92, 1145 104"
+        fill="none" stroke="#c47a52" stroke-width="1.5" stroke-opacity="0.35" stroke-dasharray="4 4" />
+  <path class="flow-line"
+        d="M 650 220 C 710 216, 750 156, 810 152 L 945 152 C 1005 152, 1055 170, 1145 166"
+        fill="none" stroke="url(#beamGrad)" stroke-width="3" filter="url(#glow)" />
+
+  <!-- Safe Ceiling Threshold Line -->
+  <line x1="650" y1="138" x2="1150" y2="138" stroke="#ef4444" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="5 5" />
+  <text x="1150" y="130" text-anchor="end" fill="#ef4444" fill-opacity="0.8" class="tag">TRANSFORMER SAFE CEILING</text>
+
+  <!-- Floating Particle Orbitals -->
+  <g filter="url(#glow)">
+    <circle cx="810" cy="152" r="4" fill="#d9b892">
+      <animateMotion dur="4.2s" repeatCount="indefinite"
+        path="M -160 68 C -100 64, -60 4, 0 0 L 135 0 C 195 0, 245 18, 335 14" />
+    </circle>
+    <circle cx="0" cy="0" r="3.5" fill="#22d3ee">
+      <animateMotion dur="4.2s" begin="2.1s" repeatCount="indefinite"
+        path="M 650 220 C 710 216, 750 156, 810 152 L 945 152 C 1005 152, 1055 170, 1145 166" />
+    </circle>
+  </g>
+
+  <!-- Decorative Architectural Particle Frame (Right) -->
+  <g opacity="0.72" transform="translate(865, 22)">
+    <rect x="0" y="18" width="285" height="8" rx="2" fill="#d9b892" fill-opacity="0.45" />
+    <rect x="28" y="28" width="12" height="58" fill="#c47a52" fill-opacity="0.55" />
+    <rect x="98" y="28" width="12" height="58" fill="#d9b892" fill-opacity="0.55" />
+    <rect x="174" y="28" width="12" height="58" fill="#c47a52" fill-opacity="0.55" />
+    <rect x="244" y="28" width="12" height="58" fill="#d9b892" fill-opacity="0.55" />
+    <rect x="12" y="86" width="260" height="8" rx="2" fill="#e8cfae" fill-opacity="0.35" />
+  </g>
+
+  <!-- Top Telemetry Eyebrow -->
+  <g transform="translate(52, 54)">
+    <circle class="pulse" cx="6" cy="-4" r="5" fill="#10b981" />
+    <text x="20" y="0" class="kicker">INTELLIGENT EV ORCHESTRATION · OR-TOOLS LP · 1 HZ TELEMETRY</text>
+  </g>
+
+  <!-- Main Title -->
+  <g transform="translate(52, 146)">
+    <text x="0" y="0" class="title">GRIDMIND</text>
+    <text x="282" y="0" class="outline">AI</text>
+  </g>
+
+  <!-- Subtitle -->
+  <text x="52" y="190" class="sub">
+    Forecasting, linear optimization, and independent safety validation fused into one real-time control room.
+  </text>
+
+  <!-- Status Chips -->
+  <g transform="translate(52, 232)">
+    <rect x="0" y="0" width="142" height="32" rx="16" fill="#19140e" stroke="#d9b892" stroke-opacity="0.45" />
+    <text x="71" y="20" text-anchor="middle" fill="#d9b892" class="tag">ZERO OVERLOADS</text>
+
+    <rect x="156" y="0" width="154" height="32" rx="16" fill="#0b1824" stroke="#22d3ee" stroke-opacity="0.45" />
+    <text x="233" y="20" text-anchor="middle" fill="#22d3ee" class="tag">WS / 1 HZ LIVE</text>
+
+    <rect x="324" y="0" width="166" height="32" rx="16" fill="#0b1f18" stroke="#10b981" stroke-opacity="0.45" />
+    <text x="407" y="20" text-anchor="middle" fill="#10b981" class="tag">PURE VALIDATOR</text>
+  </g>
+</svg>

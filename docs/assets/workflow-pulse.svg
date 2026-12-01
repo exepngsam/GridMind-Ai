@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 210" width="100%" role="img" aria-label="Animated Closed-Loop Optimization and Validation Pipeline">
+  <defs>
+    <linearGradient id="pipeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070d16" />
+      <stop offset="100%" stop-color="#110e0a" />
+    </linearGradient>
+    <filter id="nodeGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .lbl { font: 600 10px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 1.5px; }
+    .ttl { font: 700 14px 'Inter', system-ui, sans-serif; fill: #f4ece2; }
+    .dsc { font: 400 11px 'Inter', system-ui, sans-serif; fill: #94a3b8; }
+    @keyframes flowRight {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.85; }
+      50% { stroke-opacity: 0.25; }
+    }
+    .bus { stroke-dasharray: 6 6; animation: flowRight 1.4s linear infinite; }
+    .ring { animation: pulseRing 2s ease-in-out infinite; }
+  </style>
+
+  <rect width="1120" height="210" rx="12" fill="url(#pipeBg)" stroke="#1b263b" />
+
+  <!-- Connecting Bus Lines -->
+  <line x1="210" y1="95" x2="265" y2="95" stroke="#22d3ee" stroke-width="2" class="bus" />
+  <line x1="455" y1="95" x2="510" y2="95" stroke="#d9b892" stroke-width="2" class="bus" />
+  <line x1="700" y1="95" x2="755" y2="95" stroke="#10b981" stroke-width="2.5" class="bus" />
+  <line x1="945" y1="95" x2="1000" y2="95" stroke="#22d3ee" stroke-width="2" class="bus" />
+
+  <!-- Moving Data Packets -->
+  <circle r="4" fill="#22d3ee" filter="url(#nodeGlow)">
+    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 210 95 L 1000 95" />
+  </circle>
+  <circle r="3.5" fill="#10b981" filter="url(#nodeGlow)">
+    <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M 210 95 L 1000 95" />
+  </circle>
+
+  <!-- Stage 1: Telemetry & Forecast -->
+  <g transform="translate(20, 42)">
+    <rect width="190" height="106" rx="8" fill="#0d1524" stroke="#22d3ee" stroke-opacity="0.5" />
+    <text x="14" y="24" fill="#22d3ee" class="lbl">01 · FORECAST</text>
+    <text x="14" y="48" class="ttl">XGBoost ML</text>
+    <text x="14" y="68" class="dsc">90-day synthetic training</text>
+    <text x="14" y="84" class="dsc">P10/P90 + Naive fallbacks</text>
+  </g>
+
+  <!-- Stage 2: LP Optimizer -->
+  <g transform="translate(265, 42)">
+    <rect width="190" height="106" rx="8" fill="#17120c" stroke="#d9b892" stroke-opacity="0.5" />
+    <text x="14" y="24" fill="#d9b892" class="lbl">02 · SOLVER</text>
+    <text x="14" y="48" class="ttl">OR-Tools GLOP</text>
+    <text x="14" y="68" class="dsc">96 × 15m LP dispatch</text>
+    <text x="14" y="84" class="dsc">Greedy EDF backup solver</text>
+  </g>
+
+  <!-- Stage 3: Pure Safety Validator -->
+  <g transform="translate(510, 36)">
+    <rect width="190" height="118" rx="8" fill="#081a14" stroke="#10b981" stroke-width="1.8" class="ring" />
+    <text x="14" y="24" fill="#10b981" class="lbl">03 · SAFETY GATE</text>
+    <text x="14" y="48" class="ttl">Pure Validator</text>
+    <text x="14" y="68" class="dsc">Zero optimizer imports</text>
+    <text x="14" y="84" class="dsc">Hard TX, Panel &amp; SoC limits</text>
+    <text x="14" y="102" fill="#10b981" class="lbl">REJECT → EQUAL SHARE</text>
+  </g>
+
+  <!-- Stage 4: Simulator & Event Bus -->
+  <g transform="translate(755, 42)">
+    <rect width="190" height="106" rx="8" fill="#0d1524" stroke="#38bdf8" stroke-opacity="0.5" />
+    <text x="14" y="24" fill="#38bdf8" class="lbl">04 · ENGINE</text>
+    <text x="14" y="48" class="ttl">GridSimulator</text>
+    <text x="14" y="68" class="dsc">1 Hz meter &amp; clock sync</text>
+    <text x="14" y="84" class="dsc">Charger/Site/Energy agents</text>
+  </g>
+
+  <!-- Stage 5: Live UI -->
+  <g transform="translate(995, 42)">
+    <rect width="105" height="106" rx="8" fill="#120f0b" stroke="#f4ece2" stroke-opacity="0.4" />
+    <text x="12" y="24" fill="#f4ece2" class="lbl">05 · UI</text>
+    <text x="12" y="48" class="ttl">12 Routes</text>
+    <text x="12" y="68" class="dsc">WS &lt;= 2Hz</text>
+    <text x="12" y="84" class="dsc">3D + 1Hz</text>
+  </g>
+
+  <!-- Rejection Return Arc -->
+  <path d="M 605 154 C 605 184, 360 184, 360 150" fill="none" stroke="#ef4444" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 4" />
+  <text x="482" y="191" text-anchor="middle" fill="#ef4444" fill-opacity="0.85" class="lbl">VIOLATION GUARD · FALLBACK TO SAFE EQUAL-SHARE SCHEDULE</text>
+</svg>
