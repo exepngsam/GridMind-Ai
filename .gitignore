@@ -1,0 +1,27 @@
+# Dependencies & virtual environments
+node_modules/
+frontend/node_modules/
+backend/.venv/
+.venv/
+
+# Build & test outputs
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+**/.pytest_cache/
+**/.ruff_cache/
+**/__pycache__/
+*.py[cod]
+
+# Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.env
+.env.local

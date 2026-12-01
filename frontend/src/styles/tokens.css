@@ -1,0 +1,53 @@
+:root {
+  --bg-0: #05080f;
+  --bg-1: #0b111d;
+  --bg-2: #121b2d;
+  --line: #1b263b;
+  --line-strong: #2c3d59;
+  --specular: rgba(226, 232, 240, 0.08);
+
+  --accent: #22d3ee;
+  --accent-muted: rgba(34, 211, 238, 0.14);
+  --ok: #10b981;
+  --ok-muted: rgba(16, 185, 129, 0.14);
+  --warn: #f59e0b;
+  --warn-muted: rgba(245, 158, 11, 0.14);
+  --crit: #ef4444;
+  --crit-muted: rgba(239, 68, 68, 0.14);
+
+  --text-0: #f8fafc;
+  --text-1: #94a3b8;
+  --text-2: #64748b;
+
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 480ms;
+  --dur-cinematic: 1200ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-display: 'Plus Jakarta Sans', 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-cinematic: 0ms;
+  }
+}
+
+[data-reduced-motion='true'] {
+  --dur-fast: 0ms;
+  --dur-base: 0ms;
+  --dur-slow: 0ms;
+  --dur-cinematic: 0ms;
+}
