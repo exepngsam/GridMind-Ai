@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { api } from '@/api/client';
+import { standaloneSim } from '@/api/standaloneSim';
 import { SiteOverview, useGridStore } from '@/store/useGridStore';
+
+const API_BASE =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
 
 export function useLiveSocket() {
   const setOverview = useGridStore((s) => s.setOverview);
@@ -16,6 +20,22 @@ export function useLiveSocket() {
     let ws: WebSocket | null = null;
     let retryTimer: number | null = null;
     let pingTimer: number | null = null;
+    let standaloneTimer: number | null = null;
+    let openedOnce = false;
+
+    const isLocalHost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    function startStandaloneLoop() {
+      if (standaloneTimer || closedRef.current) return;
+      setWsStatus('connected');
+      setOverview(standaloneSim.getOverview());
+      setSchedule(standaloneSim.getSchedule());
+      standaloneTimer = window.setInterval(() => {
+        if (closedRef.current) return;
+        setOverview(standaloneSim.tick());
+      }, 1000);
+    }
 
     async function syncRest() {
       try {
@@ -29,19 +49,26 @@ export function useLiveSocket() {
 
     function connect() {
       if (closedRef.current) return;
+      if (!isLocalHost && !API_BASE) {
+        startStandaloneLoop();
+        return;
+      }
+
       setWsStatus('connecting');
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${proto}//${window.location.host}/ws/live`;
+      const wsBase = API_BASE
+        ? API_BASE.replace(/^http/, 'ws')
+        : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
+      const wsUrl = `${wsBase}/ws/live`;
 
       try {
         ws = new WebSocket(wsUrl);
       } catch {
-        setWsStatus('offline');
-        scheduleReconnect();
+        startStandaloneLoop();
         return;
       }
 
       ws.onopen = () => {
+        openedOnce = true;
         retryRef.current = 0;
         setWsStatus('connected');
         void syncRest();
@@ -69,6 +96,10 @@ export function useLiveSocket() {
       ws.onclose = () => {
         if (pingTimer) window.clearInterval(pingTimer);
         if (!closedRef.current) {
+          if (!openedOnce && !API_BASE) {
+            startStandaloneLoop();
+            return;
+          }
           setWsStatus('offline');
           scheduleReconnect();
         }
@@ -92,6 +123,7 @@ export function useLiveSocket() {
       closedRef.current = true;
       if (retryTimer) window.clearTimeout(retryTimer);
       if (pingTimer) window.clearInterval(pingTimer);
+      if (standaloneTimer) window.clearInterval(standaloneTimer);
       ws?.close();
     };
   }, [setLastError, setOverview, setSchedule, setWsStatus]);
