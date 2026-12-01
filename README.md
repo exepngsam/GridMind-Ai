@@ -36,8 +36,8 @@ GRIDMIND enforces a strict **architectural air-gap** between AI planning and har
 flowchart LR
     CLK["Wall-Clock / Fast-Forward Loop<br/>1 Hz @ 1x · 60x · 360x"] --> SIM["GridSimulator<br/>(backend/app/sim/engine.py)"]
     SIM --> FC["ForecastService<br/>XGBoost ML / Naive / P90"]
-    FC --> OPT["OR-Tools GLOP LP Solver<br/>(Greedy EDF Fallback)"]
-    OPT -->|"Candidate Schedule (96 × 15m)"| VAL{"Pure Safety Validator<br/>(zero imports from app.optimize)"}
+    FC --> SOLVER["OR-Tools GLOP LP Solver<br/>(Greedy EDF Fallback)"]
+    SOLVER -->|"Candidate Schedule (96 × 15m)"| VAL{"Pure Safety Validator<br/>(zero imports from app.optimize)"}
     VAL -->|"Approved"| ACT["Active Schedule & Dispatch"]
     VAL -->|"Violation"| REJ["Emit Critical Event<br/>Keep Approved / Equal-Share"]
     REJ --> EQS["build_safe_equal_share_schedule()"]
@@ -59,7 +59,7 @@ sequenceDiagram
     participant UI as Frontend (useLiveSocket + Store)
     participant API as FastAPI REST + /ws/live
     participant SIM as GridSimulator (1 Hz Loop)
-    participant OPT as OR-Tools GLOP Solver
+    participant SOLVER as OR-Tools GLOP Solver
     participant VAL as Pure Safety Validator
 
     UI->>API: Connect WebSocket /ws/live
@@ -71,8 +71,8 @@ sequenceDiagram
 
     UI->>API: POST /api/v1/simulation/scenario (e.g. sudden_arrivals / grid_outage)
     API->>SIM: Apply fault / surge / derate mutation
-    SIM->>OPT: Re-optimize remaining 96-interval horizon
-    OPT-->>SIM: Candidate Schedule + explanation
+    SIM->>SOLVER: Re-optimize remaining 96-interval horizon
+    SOLVER-->>SIM: Candidate Schedule + explanation
     SIM->>VAL: validate_schedule(candidate, chargers, evs, battery, settings)
     VAL-->>SIM: ValidationResult (approved=True/False, violations[])
     SIM->>API: Publish AgentEventBus events & broadcast delta
@@ -94,7 +94,7 @@ erDiagram
     SiteSettings ||--o{ SimulationRunRecord : "records scenario benchmark"
     TransformerState ||--|{ DistributionPanelState : "feeds"
     DistributionPanelState ||--|{ ChargerState : "powers (AC 0.92 / DC 0.94)"
-    ChargerState o|--o| EVState : "assigned_ev_id"
+    ChargerState |o--o| EVState : "assigned_ev_id"
     SiteOverview ||--|| SolarState : "irradiance_profile"
     SiteOverview ||--|| BatteryState : "strategy & SoC bounds"
     SiteOverview ||--|{ ScheduleInterval : "96 intervals / 24h"
@@ -148,17 +148,17 @@ erDiagram
 
 ### Core Electrical & Safety Equations
 
-$$
-\text{safe\_import\_kW} = \text{rating\_kVA} \times \text{power\_factor} \times \text{safe\_margin} \times \text{capacity\_factor}
-$$
+```math
+P_{\text{safe}}(\text{kW}) = S_{\text{tx}}(\text{kVA}) \times \text{PF} \times m_{\text{safe}} \times f_{\text{cap}}
+```
 
-$$
-\text{grid\_import}(t) = \text{building\_load}(t) + \sum_{v} P_{\text{EV}, v}(t) + P_{\text{BESS,chg}}(t) - P_{\text{solar}}(t) - P_{\text{BESS,dis}}(t)
-$$
+```math
+P_{\text{grid}}(t) = P_{\text{building}}(t) + \sum_{v} P_{\text{EV}, v}(t) + P_{\text{BESS,chg}}(t) - P_{\text{solar}}(t) - P_{\text{BESS,dis}}(t)
+```
 
-$$
-0 \le \text{grid\_import}(t) \le \text{safe\_import\_kW} \quad (\text{or } \text{grid\_import}(t) = 0 \text{ when } \text{grid\_outage = true})
-$$
+```math
+0 \le P_{\text{grid}}(t) \le P_{\text{safe}}(\text{kW}) \quad \text{and} \quad P_{\text{grid}}(t) = 0 \text{ when grid outage is active}
+```
 
 ---
 
@@ -217,7 +217,7 @@ All REST routes are mounted under `/api/v1` in [`backend/app/api/routes.py`](./b
 | **EVs & Chargers** | `GET/POST /api/v1/evs` · `PATCH /api/v1/evs/{ev_id}/priority` · `GET/PATCH /api/v1/chargers` | Add EV sessions, adjust priority, fault/restore charger ports |
 | **AI & Optimization** | `GET /api/v1/forecast` · `POST /api/v1/optimization/run` · `GET /api/v1/schedules/current` | Query XGBoost/Naive/P90 forecasts & run validated GLOP dispatch |
 | **Energy & Analytics** | `GET /api/v1/energy/overview` · `POST /api/v1/energy/battery-strategy` · `GET /api/v1/analytics/compare` · `GET /api/v1/analytics/export.csv` | Manage BESS strategy, benchmark baseline vs optimized runs, export CSV |
-| **Simulation & Ops** | `POST /api/v1/simulation/start|pause|reset|scenario` · `POST /api/v1/events/{id}/ack` · `GET/PUT /api/v1/settings` · `POST /api/v1/copilot/query` | Drive clock speed (`1x`/`60x`/`360x`), inject stress scenarios, query Copilot |
+| **Simulation & Ops** | `POST /api/v1/simulation/start` · `pause` · `reset` · `scenario` · `POST /api/v1/events/{id}/ack` · `GET/PUT /api/v1/settings` · `POST /api/v1/copilot/query` | Drive clock speed (`1x`/`60x`/`360x`), inject stress scenarios, query Copilot |
 
 ---
 
