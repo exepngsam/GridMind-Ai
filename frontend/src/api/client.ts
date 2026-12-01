@@ -16,6 +16,11 @@ import { standaloneSim } from './standaloneSim';
 
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '';
+const PREFER_STANDALONE =
+  !API_BASE &&
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1';
 
 export interface ApiErrorShape {
   code: string;
@@ -35,6 +40,9 @@ export class ApiError extends Error {
 }
 
 async function requestJson<T>(url: string, init?: RequestInit, fallback?: () => T): Promise<T> {
+  if (PREFER_STANDALONE && fallback) {
+    return fallback();
+  }
   const fullUrl = API_BASE ? `${API_BASE}${url}` : url;
   try {
     const res = await fetch(fullUrl, {
